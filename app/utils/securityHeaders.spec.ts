@@ -24,8 +24,12 @@ describe('securityHeaders', () => {
 		expect(CONTENT_SECURITY_POLICY).not.toContain('script-src *')
 	})
 
-	it('only allows Sentry as an external connect origin', () => {
+	it('only allows Sentry and the Iconify API as external connect origins', () => {
 		expect(CONTENT_SECURITY_POLICY).toContain('https://*.sentry.io')
+		// Nuxt Icon fetches every i-lucide-* icon from the Iconify API at
+		// runtime; blocking it makes all Nuxt UI icons disappear.
+		expect(CONTENT_SECURITY_POLICY).toContain('https://api.iconify.design')
+		expect(CONTENT_SECURITY_POLICY_META).toContain('https://api.iconify.design')
 		expect(CONTENT_SECURITY_POLICY).not.toContain('connect-src *')
 		expect(CONTENT_SECURITY_POLICY).not.toContain('fonts.googleapis.com')
 		expect(CONTENT_SECURITY_POLICY).not.toContain('fonts.gstatic.com')
