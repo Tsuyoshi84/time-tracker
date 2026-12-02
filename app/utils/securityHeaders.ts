@@ -11,9 +11,13 @@
  *   shell, Nuxt UI, colour-mode) emits inline scripts/styles and there is no
  *   nonce plumbing in a static `ssr: false` build. External scripts are still
  *   blocked, which is the part that matters for supply-chain/XSS payloads.
- * - `connect-src https://*.sentry.io`: Sentry ingest only. Fonts are
- *   self-hosted via `@nuxt/fonts` (`_fonts/*.woff2`), so no Google Fonts
- *   origins are needed.
+ * - `connect-src https://*.sentry.io https://api.iconify.design`: Sentry
+ *   ingest plus Nuxt Icon's Iconify API — all `i-lucide-*` icons are fetched
+ *   as JSON from there at runtime (CSS mode), so blocking it makes every
+ *   Nuxt UI icon disappear. Fonts are self-hosted via `@nuxt/fonts`
+ *   (`_fonts/*.woff2`), so no Google Fonts origins are needed. Bundling
+ *   icons locally (`provider: 'none'` + `clientBundle`) would remove the
+ *   Iconify origin; until then it must stay allowlisted.
  * - `img-src data: blob:`: the timer favicon is a `data:image/svg+xml` URL
  *   built at runtime (`buildTimerFaviconUrl.ts`).
  *
@@ -39,7 +43,7 @@ export const CONTENT_SECURITY_POLICY = [
 	"style-src 'self' 'unsafe-inline'",
 	"img-src 'self' data: blob:",
 	"font-src 'self' data:",
-	"connect-src 'self' https://*.sentry.io https://*.ingest.sentry.io",
+	"connect-src 'self' https://*.sentry.io https://*.ingest.sentry.io https://api.iconify.design",
 	"worker-src 'self' blob:",
 	"manifest-src 'self'",
 	"base-uri 'self'",
@@ -60,7 +64,7 @@ export const CONTENT_SECURITY_POLICY_META = [
 	"style-src 'self' 'unsafe-inline'",
 	"img-src 'self' data: blob:",
 	"font-src 'self' data:",
-	"connect-src 'self' https://*.sentry.io https://*.ingest.sentry.io",
+	"connect-src 'self' https://*.sentry.io https://*.ingest.sentry.io https://api.iconify.design",
 	"worker-src 'self' blob:",
 	"manifest-src 'self'",
 	"base-uri 'self'",
