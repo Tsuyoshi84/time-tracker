@@ -1,8 +1,14 @@
 /** biome-ignore-all lint/suspicious/noConsole: It's okay to use console in nuxt.config.ts */
 
+import { CONTENT_SECURITY_POLICY_META, SECURITY_HEADERS } from './app/utils/securityHeaders.ts'
+
 if (!process.env.SENTRY_AUTH_TOKEN) {
 	console.log('SENTRY_AUTH_TOKEN is not provided. It will not send sourcemaps to Sentry')
 }
+
+// The production CSP would block Vite HMR (websocket) and Nuxt DevTools, so
+// security headers are only applied outside development.
+const isDevelopment = process.env.NODE_ENV === 'development'
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -27,7 +33,22 @@ export default defineNuxtConfig({
 	imports: {
 		scan: false,
 	},
-	devtools: { enabled: true },
+	// DevTools exposes the Nitro dev bundle (and private runtime config) and
+	// must never ship in a production build.
+	devtools: { enabled: isDevelopment },
+
+	app: {
+		head: {
+			// Meta CSP is the fallback for static hosting. On Netlify the
+			// response headers come from `public/_headers`; this meta covers
+			// hosts that ignore headers. It must be in `app.head` (rendered
+			// into the shell HTML before any script runs), not in a
+			// client-side `useHead()` call.
+			meta: isDevelopment
+				? []
+				: [{ 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY_META }],
+		},
+	},
 	css: ['~/assets/css/main.css'],
 
 	runtimeConfig: {
@@ -39,6 +60,13 @@ export default defineNuxtConfig({
 		},
 	},
 	srcDir: 'app/',
+	routeRules: isDevelopment
+		? {}
+		: {
+				'/**': {
+					headers: { ...SECURITY_HEADERS },
+				},
+			},
 
 	sourcemap: {
 		client: 'hidden',
