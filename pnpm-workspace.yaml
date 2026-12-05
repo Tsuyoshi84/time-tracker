@@ -14,3 +14,5 @@ resolutionMode: 'lowest-direct'
 trustPolicy: 'no-downgrade'
 trustPolicyIgnoreAfter: 10080
 verifyDepsBeforeRun: 'install'
+lockfile:
+  includeResolutionSettings: true
