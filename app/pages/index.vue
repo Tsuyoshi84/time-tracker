@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useSum } from '@vueuse/math'
 
-import AppDateInput from '~/components/AppDateInput.vue'
+import { useToast } from '#imports'
 import SessionList from '~/components/SessionList.vue'
 import TimerDisplay from '~/components/TimerDisplay.vue'
 import { useSessionManager } from '~/composables/useSessionManager.ts'
@@ -28,6 +28,7 @@ const {
 	selectedDate,
 	updateSessionData,
 	deleteSessionData,
+	restoreSessionData,
 	createSession,
 	errorMessage,
 	clearError,
@@ -38,6 +39,30 @@ const {
 })
 
 const sessionListRef = useTemplateRef('sessionListRef')
+
+const toast = useToast()
+
+async function handleDeleteSession(session: TimeSession): Promise<void> {
+	await deleteSessionData(session)
+	if (errorMessage.value) {
+		toast.add({ title: errorMessage.value, color: 'error' })
+		return
+	}
+	toast.add({
+		title: 'Session deleted',
+		duration: 8000,
+		color: 'neutral',
+		actions: [
+			{
+				label: 'Undo',
+				onClick: async () => {
+					await restoreSessionData(session)
+					if (errorMessage.value) toast.add({ title: errorMessage.value, color: 'error' })
+				},
+			},
+		],
+	})
+}
 
 async function handleCreateSession(payload: { startTime: Date; endTime: Date }): Promise<void> {
 	await createSession(payload.startTime, payload.endTime)
@@ -98,37 +123,24 @@ useSeoMeta({
 </script>
 
 <template>
-	<div class="max-w-6xl mx-auto">
-		<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-			<!-- Timer Section -->
-			<div class="space-y-6">
-				<TimerDisplay
-					:is-running="timerState.isRunning"
-					:current-session-duration="currentSessionDuration"
-					:todays-total-duration="todaysTotalDuration"
-					:week-total-duration="weekTotalDuration"
-					@toggle-timer="toggleTimer"
-				/>
-			</div>
-
-			<!-- Daily Sessions Section -->
-			<div class="space-y-6">
-				<div class="flex items-center justify-between">
-					<AppDateInput v-model="selectedDate" />
-				</div>
-
-				<SessionList
-					ref="sessionListRef"
-					:sessions="sessions"
-					:selected-date="selectedDate"
-					:loading="sessionLoading"
-					:save-error="errorMessage"
-					@update-session="handleUpdateSession"
-					@create-session="handleCreateSession"
-					@delete-session="deleteSessionData"
-					@clear-save-error="clearError"
-				/>
-			</div>
-		</div>
+	<div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[2fr_3fr] items-start gap-12">
+		<TimerDisplay
+			:is-running="timerState.isRunning"
+			:current-session-duration="currentSessionDuration"
+			:todays-total-duration="todaysTotalDuration"
+			:week-total-duration="weekTotalDuration"
+			@toggle-timer="toggleTimer"
+		/>
+		<SessionList
+			ref="sessionListRef"
+			v-model:selected-date="selectedDate"
+			:sessions="sessions"
+			:loading="sessionLoading"
+			:save-error="errorMessage"
+			@update-session="handleUpdateSession"
+			@create-session="handleCreateSession"
+			@delete-session="handleDeleteSession"
+			@clear-save-error="clearError"
+		/>
 	</div>
 </template>

@@ -7,7 +7,8 @@ import type { ListboxItem } from '@nuxt/ui'
 
 import MonthlyDayRow from '~/components/MonthlyDayRow.vue'
 import type { DateString, DayStats, MonthStats } from '~/types/index.ts'
-import { formatDuration } from '~/utils/formatDuration.ts'
+import { convertToDateString } from '~/utils/convertToDateString.ts'
+import { formatWorkTime } from '~/utils/formatWorkTime.ts'
 
 const props = withDefaults(
 	defineProps<{
@@ -31,7 +32,7 @@ const selectedMonthStartDate = defineModel<DateString | undefined>('selectedMont
 const monthListItems = computed<ListboxItem[]>(() =>
 	props.monthlyStats.map((month) => ({
 		label: month.monthLabel,
-		description: formatDuration(month.totalDuration, { precision: 'minutes' }),
+		description: formatWorkTime(month.totalDuration),
 		value: month.startDate,
 	})),
 )
@@ -39,6 +40,10 @@ const monthListItems = computed<ListboxItem[]>(() =>
 const selectedMonth = computed<MonthStats | undefined>(() =>
 	props.monthlyStats.find((month) => month.startDate === selectedMonthStartDate.value),
 )
+const visibleDays = computed(() => {
+	const today = convertToDateString(new Date())
+	return props.dailyStats.filter((day) => day.date <= today || day.sessions.length > 0)
+})
 </script>
 
 <template>
@@ -74,32 +79,26 @@ const selectedMonth = computed<MonthStats | undefined>(() =>
 
 	<div
 		v-else
-		class="grid grid-cols-1 lg:grid-cols-[minmax(240px,320px)_1fr] gap-4"
+		class="grid grid-cols-1 lg:grid-cols-[minmax(240px,320px)_1fr] items-start gap-8"
 	>
-		<UCard class="overflow-hidden">
-			<UListbox
-				v-model="selectedMonthStartDate"
-				value-key="value"
-				:items="monthListItems"
-				class="w-full"
-			/>
-		</UCard>
-
-		<UCard>
+		<UListbox
+			v-model="selectedMonthStartDate"
+			value-key="value"
+			:items="monthListItems"
+			class="w-full"
+		/>
+		<section>
 			<template v-if="selectedMonth">
-				<div class="mb-4 pb-4 border-b border-default">
+				<div class="mb-2 pb-4 flex items-center justify-between border-b border-default">
 					<h2 class="text-xl font-semibold">{{ selectedMonth.monthLabel }}</h2>
-					<p class="text-sm text-toned mt-1">
-						Total:
-						<span class="font-semibold text-primary">
-							{{ formatDuration(selectedMonth.totalDuration, { precision: 'minutes' }) }}
-						</span>
+					<p class="text-xl tabular-nums font-semibold">
+						{{ formatWorkTime(selectedMonth.totalDuration) }}
 					</p>
 				</div>
 
 				<UPageList divide>
 					<MonthlyDayRow
-						v-for="day in dailyStats"
+						v-for="day in visibleDays"
 						:key="day.date"
 						:day-stats="day"
 					/>
@@ -112,6 +111,6 @@ const selectedMonth = computed<MonthStats | undefined>(() =>
 				title="Select a month"
 				description="Choose a month from the list to view daily work details."
 			/>
-		</UCard>
+		</section>
 	</div>
 </template>

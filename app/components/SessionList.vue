@@ -3,20 +3,18 @@
  * SessionList displays and manages time tracking sessions, allowing users to view, edit, and delete session entries.
  */
 
-import { Clock } from '@lucide/vue'
-
 import SessionEditModal from '~/components/SessionEditModal.vue'
 import type { DateString, TimeSession } from '~/types/index.ts'
 import { formatSessionTimeRange } from '~/utils/formatSessionTimeRange.ts'
 import { formatTime } from '~/utils/formatTime.ts'
 import { getSessionDurationDisplay } from '~/utils/getSessionDurationDisplay.ts'
 
+import AppDateInput from './AppDateInput.vue'
+
 withDefaults(
 	defineProps<{
 		/** Array of time sessions to display. */
 		sessions: TimeSession[]
-		/** The date currently selected in the day view. */
-		selectedDate: DateString
 		/** Whether the component is loading. */
 		loading?: boolean
 		/** Error message from the last failed save attempt. */
@@ -27,6 +25,8 @@ withDefaults(
 		saveError: '',
 	},
 )
+
+const selectedDate = defineModel<DateString>('selectedDate', { required: true })
 
 const emit = defineEmits<{
 	updateSession: [session: TimeSession, updates: Partial<TimeSession>]
@@ -75,12 +75,6 @@ watch(isModalOpen, (open) => {
 	}
 })
 
-function deleteSession(session: TimeSession): void {
-	if (confirm('Are you sure you want to delete this session?')) {
-		emit('deleteSession', session)
-	}
-}
-
 function getTimeRangeDisplay(session: TimeSession): string {
 	if (session.endTime) {
 		return formatSessionTimeRange(session.startTime, session.endTime)
@@ -93,16 +87,20 @@ function getTimeRangeDisplay(session: TimeSession): string {
 <template>
 	<div class="space-y-4">
 		<div class="flex items-center justify-between">
-			<h3 class="text-lg font-semibold">Sessions</h3>
+			<div class="flex items-center gap-3">
+				<h2 class="text-lg font-semibold">Sessions</h2>
+				<AppDateInput v-model="selectedDate" />
+			</div>
 			<UButton
-				color="primary"
-				size="sm"
+				color="neutral"
+				variant="outline"
+				size="md"
 				:disabled="loading"
 				type="button"
 				icon="i-lucide-plus"
 				@click="openCreateModal"
 			>
-				Add Session
+				Add session
 			</UButton>
 		</div>
 
@@ -110,75 +108,59 @@ function getTimeRangeDisplay(session: TimeSession): string {
 			v-if="sessions.length === 0"
 			class="text-center py-8 text-muted"
 		>
-			<Clock class="w-12 h-12 mx-auto mb-2 opacity-50" />
 			<p>No sessions for this day</p>
 		</div>
 
 		<div
 			v-else
-			class="space-y-3"
+			class="divide-y divide-default border-y border-default"
 		>
-			<UCard
+			<div
 				v-for="session in sessions"
 				:key="session.id"
-				:class="{ 'bg-primary ': session.isActive }"
+				class="flex items-center gap-5 py-3 text-sm tabular-nums"
 			>
-				<div class="grid grid-cols-[1fr_auto] items-center justify-between gap-4">
-					<div class="grid grid-cols-[6rem_1fr_6rem] items-center gap-4 min-w-0">
-						<!-- Session Status -->
-						<div class="flex items-center text-toned">
-							<div
-								class="w-3 h-3 rounded-full"
-								:class="session.isActive ? 'bg-primary text-default' : 'bg-secondary'"
-							/>
-							<span class="ml-2 text-sm font-medium text-inverted">
-								{{ session.isActive ? 'Active' : 'Completed' }}
-							</span>
-						</div>
-
-						<!-- Time Range -->
-						<button
-							type="button"
-							class="text-left text-sm font-mono truncate hover:underline disabled:no-underline disabled:cursor-default"
-							:class="{ 'text-inverted': session.isActive }"
-							:disabled="loading"
-							@click="openEditModal(session)"
-						>
-							{{ getTimeRangeDisplay(session) }}
-						</button>
-
-						<!-- Duration -->
-						<div class="text-sm font-mono">
-							{{ getSessionDurationDisplay(session) }}
-						</div>
-					</div>
-
-					<!-- Actions -->
-					<div class="flex items-center gap-1">
-						<UButton
-							icon="i-lucide-pencil"
-							size="md"
-							color="neutral"
-							variant="soft"
-							:disabled="loading"
-							:title="session.isActive ? 'Edit start time' : 'Edit session'"
-							:aria-label="session.isActive ? 'Edit start time' : 'Edit session'"
-							@click="openEditModal(session)"
-						/>
-						<UButton
-							v-if="!session.isActive"
-							icon="i-lucide-trash-2"
-							size="md"
-							color="error"
-							variant="soft"
-							:disabled="loading"
-							title="Delete session"
-							aria-label="Delete session"
-							@click="deleteSession(session)"
-						/>
-					</div>
+				<button
+					type="button"
+					class="text-left hover:underline"
+					:disabled="loading"
+					@click="openEditModal(session)"
+				>
+					{{ getTimeRangeDisplay(session) }}
+				</button>
+				<span class="ml-auto flex items-center gap-2 font-medium">
+					<span
+						v-if="session.isActive"
+						class="size-2 rounded-full bg-primary"
+					/>
+					{{ getSessionDurationDisplay(session) }}
+				</span>
+				<!-- Actions -->
+				<div class="flex items-center gap-1 w-17 shrink-0">
+					<UButton
+						icon="i-lucide-pencil"
+						size="md"
+						color="neutral"
+						variant="ghost"
+						:disabled="loading"
+						:title="session.isActive ? 'Edit start time' : 'Edit session'"
+						:aria-label="session.isActive ? 'Edit start time' : 'Edit session'"
+						@click="openEditModal(session)"
+					/>
+					<UButton
+						v-if="!session.isActive"
+						icon="i-lucide-trash-2"
+						size="md"
+						color="neutral"
+						class="hover:text-error"
+						variant="ghost"
+						:disabled="loading"
+						title="Delete session"
+						aria-label="Delete session"
+						@click="emit('deleteSession', session)"
+					/>
 				</div>
-			</UCard>
+			</div>
 		</div>
 
 		<SessionEditModal

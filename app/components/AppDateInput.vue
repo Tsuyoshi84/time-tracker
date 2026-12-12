@@ -43,34 +43,49 @@ const selectedDate = computed<CalendarDate>({
 </script>
 
 <template>
-	<UPopover>
+	<div class="flex items-center">
 		<UButton
-			type="button"
+			icon="i-lucide-chevron-left"
 			color="neutral"
-			variant="subtle"
-			icon="i-lucide-calendar"
-			:aria-label="
-				selectedDate
-					? `Selected date: ${dateFormatter.format(selectedDate.toDate(getLocalTimeZone()))}`
-					: 'Select a date'
-			"
-			:aria-expanded="false"
-			aria-haspopup="dialog"
-		>
-			{{
-				selectedDate
-					? dateFormatter.format(selectedDate.toDate(getLocalTimeZone()))
-					: 'Select a date'
-			}}
-		</UButton>
+			variant="ghost"
+			aria-label="Previous day"
+			@click="selectedDate = selectedDate.subtract({ days: 1 })"
+		/>
+		<UPopover>
+			<UButton
+				type="button"
+				color="neutral"
+				variant="ghost"
+				icon="i-lucide-calendar"
+				:aria-label="
+					selectedDate
+						? `Selected date: ${dateFormatter.format(selectedDate.toDate(getLocalTimeZone()))}`
+						: 'Select a date'
+				"
+				aria-haspopup="dialog"
+			>
+				{{
+					selectedDate
+						? dateFormatter.format(selectedDate.toDate(getLocalTimeZone()))
+						: 'Select a date'
+				}}
+			</UButton>
 
-		<template #content>
-			<UCalendar
-				:model-value="selectedDate"
-				class="p-2"
-				aria-label="Date picker calendar"
-				@update:model-value="selectedDate = $event as CalendarDate"
-			/>
-		</template>
-	</UPopover>
+			<template #content>
+				<UCalendar
+					:model-value="selectedDate"
+					class="p-2"
+					aria-label="Date picker calendar"
+					@update:model-value="selectedDate = $event as CalendarDate"
+				/>
+			</template>
+		</UPopover>
+		<UButton
+			icon="i-lucide-chevron-right"
+			color="neutral"
+			variant="ghost"
+			aria-label="Next day"
+			@click="selectedDate = selectedDate.add({ days: 1 })"
+		/>
+	</div>
 </template>

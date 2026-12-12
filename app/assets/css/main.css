@@ -6,3 +6,7 @@
 		@apply cursor-pointer;
 	}
 }
+
+.dark {
+	--ui-primary: var(--color-emerald-400);
+}

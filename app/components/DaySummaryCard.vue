@@ -5,7 +5,7 @@
 
 import type { DateString, WeekDay } from '~/types/index.ts'
 import { formatDate } from '~/utils/formatDate.ts'
-import { formatDuration } from '~/utils/formatDuration.ts'
+import { formatWorkTime } from '~/utils/formatWorkTime.ts'
 
 const props = defineProps<{
 	/** The week day. */
@@ -24,39 +24,34 @@ function formatDateLabel(dateString: string): string {
 </script>
 
 <template>
-	<UCard
-		as="button"
-		class="p-3 text-center transition-colors cursor-pointer w-full"
-		:class="{
-			'border-2 border-gray-400': props.selected,
-			'border-secondary bg-secondary/10': props.weekDay.isToday,
-		}"
+	<button
+		type="button"
+		class="py-4 rounded-lg text-center transition-colors border hover:bg-elevated w-full"
+		:class="props.selected ? 'border-primary bg-primary/5' : 'border-default'"
+		:aria-current="props.weekDay.isToday ? 'date' : undefined"
 		:aria-pressed="props.selected ? 'true' : 'false'"
 		:tabindex="props.disabled ? -1 : 0"
 		:aria-disabled="props.disabled ? 'true' : 'false'"
 		@click="!props.disabled && emit('selectDay', props.weekDay.date)"
 	>
-		<div class="text-muted text-xs mb-2 flex justify-center items-center gap-1">
-			{{ formatDateLabel(props.weekDay.date) }}
-			({{ props.weekDay.dayName }})
-		</div>
-		<div
-			class="text-2xl font-semibold"
-			:class="{
-				'text-primary': props.weekDay.totalDuration > 0,
-				'text-dimmed': props.weekDay.totalDuration === 0,
-			}"
+		<span
+			class="block text-sm"
+			:class="props.weekDay.isToday ? 'text-primary' : 'text-toned'"
 		>
-			{{ formatDuration(props.weekDay.totalDuration) }}
-		</div>
-		<div
-			class="text-xs text-muted mt-1"
-			:class="{
-				'text-secondary': props.weekDay.sessionCount > 0,
-				'text-dimmed': props.weekDay.sessionCount === 0,
-			}"
+			{{ formatDateLabel(props.weekDay.date) }} ({{ props.weekDay.dayName }})
+		</span>
+		<span
+			class="block my-1 text-xl font-semibold tabular-nums"
+			:class="props.weekDay.totalDuration ? 'text-default' : 'text-dimmed'"
 		>
-			{{ props.weekDay.sessionCount }} session{{ props.weekDay.sessionCount !== 1 ? 's' : '' }}
-		</div>
-	</UCard>
+			{{ props.weekDay.totalDuration ? formatWorkTime(props.weekDay.totalDuration) : '—' }}
+		</span>
+		<span class="block text-sm text-muted min-h-5">
+			<template v-if="props.weekDay.sessionCount"
+				>{{ props.weekDay.sessionCount }} session{{
+					props.weekDay.sessionCount !== 1 ? 's' : ''
+				}}</template
+			>
+		</span>
+	</button>
 </template>
