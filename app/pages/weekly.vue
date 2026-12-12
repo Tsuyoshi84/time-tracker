@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { Calendar } from '@lucide/vue'
-import { useSum } from '@vueuse/math'
-
 import WeeklyView from '~/components/WeeklyView.vue'
 import { useWeeklyStats } from '~/composables/useWeeklyStats.ts'
-import { formatDuration } from '~/utils/formatDuration.ts'
+import { formatSessionTimeRange } from '~/utils/formatSessionTimeRange.ts'
 import { formatTime } from '~/utils/formatTime.ts'
 import { getSessionDurationDisplay } from '~/utils/getSessionDurationDisplay.ts'
 
@@ -22,25 +19,6 @@ const selectedDayStats = computed(() => {
 	return dailyStats.value.find((day) => day.date === selectedDate.value)
 })
 
-const weeklyTotal = useSum(() => dailyStats.value.map((a) => a.totalDuration))
-
-const dailyAverage = computed<number>(() => Math.round(weeklyTotal.value / 7))
-
-const totalWeeklySessions = useSum(() => dailyStats.value.map((a) => a.sessionCount))
-
-const mostProductiveDay = computed<string>(() => {
-	if (dailyStats.value.length === 0) return 'None'
-
-	const maxDay = dailyStats.value.reduce((max, day) =>
-		day.totalDuration > max.totalDuration ? day : max,
-	)
-
-	if (maxDay.totalDuration === 0) return 'None'
-
-	const date = new Date(maxDay.date)
-	return date.toLocaleDateString('en-US', { weekday: 'long' })
-})
-
 const formattedSelectedDate = computed<string>(() => {
 	const date = new Date(selectedDate.value)
 	return date.toLocaleDateString('en-US', {
@@ -54,10 +32,6 @@ const formattedSelectedDate = computed<string>(() => {
 
 <template>
 	<div class="max-w-6xl mx-auto">
-		<div class="mb-8">
-			<h1 class="text-3xl font-bold text-center mb-2">Weekly Overview</h1>
-		</div>
-
 		<WeeklyView
 			:week-start="weekStart"
 			:week-end="weekEnd"
@@ -69,85 +43,33 @@ const formattedSelectedDate = computed<string>(() => {
 			@select-day="(date) => (selectedDate = date)"
 		/>
 
-		<!-- Selected Day Details -->
-		<UCard
+		<section
 			v-if="selectedDayStats"
-			class="mt-4"
+			class="mt-8"
 		>
-			<h3 class="text-xl font-semibold mb-4">{{ formattedSelectedDate }} - Sessions</h3>
-
-			<div
+			<h2 class="text-lg font-semibold mb-3">{{ formattedSelectedDate }}</h2>
+			<p
 				v-if="selectedDayStats.sessions.length === 0"
-				class="text-center py-8 text-muted"
+				class="text-muted py-4"
 			>
-				<Calendar class="w-12 h-12 mx-auto mb-2 opacity-50" />
-				<p>No sessions for this day</p>
-			</div>
-
+				No sessions for this day
+			</p>
 			<div
-				v-else
-				class="space-y-3"
+				v-for="session in selectedDayStats.sessions"
+				:key="session.id"
+				class="flex items-center gap-2 py-4 text-sm tabular-nums border-t border-default"
 			>
-				<div
-					v-for="session in selectedDayStats.sessions"
-					:key="session.id"
-					class="flex items-center justify-between p-4 bg-elevated rounded-lg"
-				>
-					<div class="flex items-center space-x-4">
-						<div class="flex items-center">
-							<div
-								:class="['w-3 h-3 rounded-full', session.isActive ? 'bg-green-500' : 'bg-gray-300']"
-							/>
-							<span class="ml-2 text-sm font-medium">
-								{{ session.isActive ? 'Active' : 'Completed' }}
-							</span>
-						</div>
-
-						<div class="flex items-center space-x-2">
-							<span class="text-sm font-mono">{{ formatTime(session.startTime) }}</span>
-							<span class="text-dimmed">-</span>
-							<span class="text-sm font-mono">
-								{{ session.endTime ? formatTime(session.endTime) : 'Running...' }}
-							</span>
-						</div>
-					</div>
-
-					<div class="text-sm font-mono text-toned">
-						{{ getSessionDurationDisplay(session) }}
-					</div>
-				</div>
-
-				<div class="pt-4 border-t border-default">
-					<div class="flex justify-between items-center">
-						<span class="font-semibold">Total for {{ formattedSelectedDate }}:</span>
-						<span class="text-lg font-bold text-primary">
-							{{ formatDuration(selectedDayStats.totalDuration) }}
-						</span>
-					</div>
-				</div>
+				<span class="mr-auto">{{
+					session.endTime
+						? formatSessionTimeRange(session.startTime, session.endTime)
+						: formatTime(session.startTime)
+				}}</span>
+				<span
+					v-if="session.isActive"
+					class="size-2 rounded-full bg-primary"
+				/>
+				{{ getSessionDurationDisplay(session) }}
 			</div>
-		</UCard>
-
-		<!-- Weekly Stats Summary -->
-		<div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-6">
-			<UCard class="text-center">
-				<div class="text-sm text-toned mb-1">Daily Average</div>
-				<div class="text-2xl font-bold text-secondary">
-					{{ formatDuration(dailyAverage) }}
-				</div>
-			</UCard>
-			<UCard class="text-center">
-				<div class="text-sm text-toned mb-1">Most Productive Day</div>
-				<div class="text-lg font-bold text-accent">
-					{{ mostProductiveDay }}
-				</div>
-			</UCard>
-			<UCard class="text-center">
-				<div class="text-sm text-toned mb-1">Total Sessions</div>
-				<div class="text-2xl font-bold text-warning">
-					{{ totalWeeklySessions }}
-				</div>
-			</UCard>
-		</div>
+		</section>
 	</div>
 </template>

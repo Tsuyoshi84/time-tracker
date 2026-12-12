@@ -33,7 +33,7 @@ describe('DaySummaryCard', () => {
 	})
 
 	it('should display formatted date and day name', () => {
-		const { container } = render(DaySummaryCard, {
+		render(DaySummaryCard, {
 			props: {
 				weekDay: baseWeekDay,
 				selected: false,
@@ -41,9 +41,7 @@ describe('DaySummaryCard', () => {
 			},
 		})
 
-		// The text is in one element but split by spaces, so we use textContent
-		const dateElement = container.querySelector('.text-muted.text-xs')
-		expect(dateElement?.textContent?.trim()).toBe('Jan 15 (Mon)')
+		expect(screen.getByText('Jan 15 (Mon)')).toBeInTheDocument()
 	})
 
 	it('should display formatted duration correctly', () => {
@@ -55,7 +53,7 @@ describe('DaySummaryCard', () => {
 			},
 		})
 
-		expect(screen.getByText('1:01:01')).toBeInTheDocument()
+		expect(screen.getByText('1h 01m')).toBeInTheDocument()
 	})
 
 	it('should display session count correctly with singular form', () => {
@@ -92,8 +90,7 @@ describe('DaySummaryCard', () => {
 		})
 
 		const button = screen.getByRole('button')
-		expect(button).toHaveClass('border-2')
-		expect(button).toHaveClass('border-gray-400')
+		expect(button).toHaveClass('border-primary')
 	})
 
 	it('should apply today styling when isToday is true', () => {
@@ -106,60 +103,7 @@ describe('DaySummaryCard', () => {
 		})
 
 		const button = screen.getByRole('button')
-		expect(button).toHaveClass('border-secondary')
-		expect(button).toHaveClass('bg-secondary/10')
-	})
-
-	it('should apply primary color to duration when totalDuration > 0', () => {
-		const { container } = render(DaySummaryCard, {
-			props: {
-				weekDay: { ...baseWeekDay, totalDuration: 3600000 }, // 1 hour in milliseconds
-				selected: false,
-				disabled: false,
-			},
-		})
-
-		const durationElement = container.querySelector('.text-2xl.font-semibold')
-		expect(durationElement).toHaveClass('text-primary')
-	})
-
-	it('should apply gray color to duration when totalDuration is 0', () => {
-		const { container } = render(DaySummaryCard, {
-			props: {
-				weekDay: { ...baseWeekDay, totalDuration: 0 },
-				selected: false,
-				disabled: false,
-			},
-		})
-
-		const durationElement = container.querySelector('.text-2xl.font-semibold')
-		expect(durationElement).toHaveClass('text-dimmed')
-	})
-
-	it('should apply secondary color to session count when sessionCount > 0', () => {
-		const { container } = render(DaySummaryCard, {
-			props: {
-				weekDay: { ...baseWeekDay, sessionCount: 2 },
-				selected: false,
-				disabled: false,
-			},
-		})
-
-		const sessionElement = container.querySelector('.text-xs.text-muted.mt-1')
-		expect(sessionElement).toHaveClass('text-secondary')
-	})
-
-	it('should apply gray color to session count when sessionCount is 0', () => {
-		const { container } = render(DaySummaryCard, {
-			props: {
-				weekDay: { ...baseWeekDay, sessionCount: 0 },
-				selected: false,
-				disabled: false,
-			},
-		})
-
-		const sessionElement = container.querySelector('.text-xs.text-muted.mt-1')
-		expect(sessionElement).toHaveClass('text-dimmed')
+		expect(button).toHaveAttribute('aria-current', 'date')
 	})
 
 	it('should emit selectDay event when clicked and not disabled', async () => {
@@ -240,7 +184,7 @@ describe('DaySummaryCard', () => {
 	})
 
 	it('should display zero duration correctly', () => {
-		const { container } = render(DaySummaryCard, {
+		render(DaySummaryCard, {
 			props: {
 				weekDay: { ...baseWeekDay, totalDuration: 0 },
 				selected: false,
@@ -248,11 +192,11 @@ describe('DaySummaryCard', () => {
 			},
 		})
 
-		expect(container.querySelector('.text-2xl')?.textContent?.trim()).toBe('0:00:00')
+		expect(screen.getByText('—')).toBeInTheDocument()
 	})
 
 	it('should handle zero sessions correctly', () => {
-		const { container } = render(DaySummaryCard, {
+		render(DaySummaryCard, {
 			props: {
 				weekDay: { ...baseWeekDay, sessionCount: 0 },
 				selected: false,
@@ -260,8 +204,6 @@ describe('DaySummaryCard', () => {
 			},
 		})
 
-		// Get the session count element - it's the last .text-xs element
-		const sessionElement = container.querySelector('.text-xs.text-muted.mt-1')
-		expect(sessionElement?.textContent?.trim()).toBe('0 sessions')
+		expect(screen.queryByText('0 sessions')).not.toBeInTheDocument()
 	})
 })

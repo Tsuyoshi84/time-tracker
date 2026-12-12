@@ -20,16 +20,16 @@ function createSession(overrides: Partial<TimeSession> = {}): TimeSession {
 
 describe('getSessionDurationDisplay', () => {
 	it('formats completed session durations', () => {
-		expect(getSessionDurationDisplay(createSession())).toBe('1:00:00')
+		expect(getSessionDurationDisplay(createSession())).toBe('1h 00m')
 	})
 
 	it('shows a running label for active sessions', () => {
 		expect(getSessionDurationDisplay(createSession({ isActive: true, endTime: undefined }))).toBe(
-			'Running...',
+			'Running',
 		)
 	})
 
 	it('shows a placeholder when an inactive session has no end time', () => {
-		expect(getSessionDurationDisplay(createSession({ endTime: undefined }))).toBe('--:--:--')
+		expect(getSessionDurationDisplay(createSession({ endTime: undefined }))).toBe('—')
 	})
 })

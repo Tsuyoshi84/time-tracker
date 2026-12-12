@@ -83,6 +83,11 @@ export async function saveSession(session: Omit<TimeSession, 'id'>): Promise<Tim
 	}
 }
 
+/** Restore a deleted record without replacing an existing session. */
+export async function restoreSession(session: TimeSession): Promise<void> {
+	await db.sessions.add({ ...session, isActive: session.isActive ? 1 : 0 })
+}
+
 /**
  * Updates an existing session by id.
  * @param id Session id

@@ -127,13 +127,6 @@ watch(
 	<UModal
 		v-model:open="isOpen"
 		:title="modalTitle"
-		:description="
-			isCreateMode
-				? 'Set the start and end date and time for the new session.'
-				: isActiveSession
-					? 'Adjust the start date and time for this running session.'
-					: 'Adjust the start and end date and time for this session.'
-		"
 	>
 		<template #body>
 			<div class="space-y-4">

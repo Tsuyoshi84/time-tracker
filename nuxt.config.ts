@@ -29,6 +29,7 @@ export default defineNuxtConfig({
 	],
 
 	ssr: false,
+	colorMode: { preference: 'dark' },
 
 	imports: {
 		scan: false,

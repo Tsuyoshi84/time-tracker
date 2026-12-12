@@ -31,7 +31,7 @@ useHead({
 	meta: [
 		{ name: 'viewport', content: 'width=device-width, initial-scale=1' },
 		{ name: 'format-detection', content: 'telephone=no' },
-		{ name: 'theme-color', content: '#3b82f6' },
+		{ name: 'theme-color', content: '#0f172a' },
 	],
 })
 
@@ -60,8 +60,8 @@ const items: NavigationMenuItem[][] = [
 	<UApp>
 		<UHeader title="Time Tracker">
 			<template #title>
-				<Timer class="w-8 h-8 text-primary" />
-				<h1 class="text-2xl font-bold text-primary">Time Tracker</h1>
+				<Timer class="w-6 h-6 text-primary" />
+				<h1 class="text-xl font-semibold">Time Tracker</h1>
 			</template>
 
 			<template #right>
@@ -76,7 +76,7 @@ const items: NavigationMenuItem[][] = [
 				</nav>
 			</template>
 		</UHeader>
-		<UMain class="py-4">
+		<UMain class="py-8 px-6">
 			<NuxtPage />
 		</UMain>
 	</UApp>

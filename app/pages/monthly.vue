@@ -23,10 +23,6 @@ useSeoMeta({
 
 <template>
 	<div class="max-w-6xl mx-auto">
-		<div class="mb-8">
-			<h1 class="text-3xl font-bold text-center mb-2">Monthly Overview</h1>
-		</div>
-
 		<MonthlyView
 			v-model:selected-month-start-date="selectedMonthStartDate"
 			:monthly-stats="stats"

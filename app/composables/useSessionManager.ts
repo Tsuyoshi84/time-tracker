@@ -1,4 +1,6 @@
+import { restoreSession } from '../database/database.ts'
 import {
+	assertNoOverlappingSessions,
 	loadSessionsForSelectedDate,
 	persistNewSession,
 	persistSessionDeletion,
@@ -41,6 +43,7 @@ interface UseSessionManagerReturnType {
 	 * @returns Promise that resolves when the deletion completes
 	 */
 	deleteSessionData(session: TimeSession): Promise<void>
+	restoreSessionData(session: TimeSession): Promise<void>
 	/**
 	 * Create a completed session with the given start and end times.
 	 * @param startTime - Session start
@@ -110,6 +113,13 @@ export function useSessionManager(
 		await runMutation('delete session', () => persistSessionDeletion(session.id))
 	}
 
+	async function restoreSessionData(session: TimeSession): Promise<void> {
+		await runMutation('restore session', async () => {
+			if (session.endTime) await assertNoOverlappingSessions(session.startTime, session.endTime)
+			await restoreSession(session)
+		})
+	}
+
 	async function createSession(startTime: Date, endTime: Date): Promise<void> {
 		await runMutation('add session', () => persistNewSession(startTime, endTime))
 	}
@@ -131,6 +141,7 @@ export function useSessionManager(
 		loadSessionsForDate,
 		updateSessionData,
 		deleteSessionData,
+		restoreSessionData,
 		createSession,
 	}
 }

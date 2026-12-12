@@ -5,6 +5,7 @@
 
 import type { Milliseconds } from '~/types/index.ts'
 import { formatDuration } from '~/utils/formatDuration.ts'
+import { formatWorkTime } from '~/utils/formatWorkTime.ts'
 
 withDefaults(
 	defineProps<{
@@ -26,37 +27,28 @@ defineEmits<{
 </script>
 
 <template>
-	<UPageGrid class="grid-cols-2 lg:grid-cols-2">
-		<!-- Current Session Timer -->
-		<UPageCard class="col-span-2">
-			<div class="text-sm text-info mb-2">Current Session</div>
-			<div class="font-inter text-6xl tabular-nums font-bold text-primary mb-4">
-				{{ formatDuration(currentSessionDuration) }}
+	<section>
+		<h2 class="text-lg font-semibold leading-8">Current session</h2>
+		<div class="my-6 text-6xl tracking-tight tabular-nums font-semibold">
+			{{ formatDuration(currentSessionDuration) }}
+		</div>
+		<UButton
+			class="w-full justify-center transition-colors duration-150 motion-reduce:transition-none"
+			:label="isRunning ? 'Stop' : 'Start'"
+			:icon="isRunning ? 'i-lucide-square' : 'i-lucide-play'"
+			:variant="isRunning ? 'soft' : 'solid'"
+			size="xl"
+			@click="$emit('toggleTimer')"
+		/>
+		<dl class="grid grid-cols-2 border-t border-default mt-6 pt-5 tabular-nums">
+			<div>
+				<dt class="text-sm text-toned">Today</dt>
+				<dd class="mt-1 text-2xl font-semibold">{{ formatWorkTime(todaysTotalDuration) }}</dd>
 			</div>
-
-			<UButton
-				class="justify-center"
-				:label="isRunning ? 'Pause' : 'Start'"
-				:icon="isRunning ? 'i-lucide-pause' : 'i-lucide-play'"
-				:color="isRunning ? 'warning' : 'primary'"
-				size="xl"
-				@click="$emit('toggleTimer')"
-			/>
-		</UPageCard>
-
-		<!-- Today's Total -->
-		<UPageCard class="col-span-1">
-			<div class="text-sm text-info-300 mb-2">Today's Total</div>
-			<div class="font-inter text-4xl tabular-nums font-semibold text-info">
-				{{ formatDuration(todaysTotalDuration) }}
+			<div>
+				<dt class="text-sm text-toned">This week</dt>
+				<dd class="mt-1 text-2xl font-semibold">{{ formatWorkTime(weekTotalDuration) }}</dd>
 			</div>
-		</UPageCard>
-
-		<UPageCard class="col-span-1">
-			<div class="text-sm text-warning-300 mb-2">This Week's Total</div>
-			<div class="font-inter text-4xl tabular-nums font-semibold text-warning">
-				{{ formatDuration(weekTotalDuration) }}
-			</div>
-		</UPageCard>
-	</UPageGrid>
+		</dl>
+	</section>
 </template>

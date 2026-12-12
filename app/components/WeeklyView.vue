@@ -4,7 +4,7 @@
  */
 import type { DateString, DayStats, WeekDay } from '~/types/index.ts'
 import { convertToDateString } from '~/utils/convertToDateString.ts'
-import { formatDuration } from '~/utils/formatDuration.ts'
+import { formatWorkTime } from '~/utils/formatWorkTime.ts'
 
 import DaySummaryCard from './DaySummaryCard.vue'
 import WeekRangeButtons from './WeekRangeButtons.vue'
@@ -63,41 +63,36 @@ const weekDays = computed<WeekDay[]>(() => {
 const weekTotal = computed<number>(() => {
 	return props.dailyStats.reduce((total, day) => total + day.totalDuration, 0)
 })
-
-const totalSessions = computed<number>(() => {
-	return props.dailyStats.reduce((total, day) => total + day.sessionCount, 0)
-})
 </script>
 
 <template>
 	<div class="space-y-4">
-		<WeekRangeButtons
-			:loading="loading"
-			:start="weekStart"
-			:end="weekEnd"
-			@previous-week="$emit('previousWeek')"
-			@next-week="$emit('nextWeek')"
-		/>
+		<div class="flex items-center justify-between">
+			<WeekRangeButtons
+				:loading="loading"
+				:start="weekStart"
+				:end="weekEnd"
+				@previous-week="$emit('previousWeek')"
+				@next-week="$emit('nextWeek')"
+			/>
 
-		<p
-			v-if="loading"
-			class="text-sm text-muted"
-			role="status"
-		>
-			Loading weekly stats…
-		</p>
-
-		<UCard>
-			<div class="text-center">
-				<div class="text-sm text-toned mb-1">Week Total</div>
-				<div class="text-3xl font-bold text-primary">
-					{{ formatDuration(weekTotal) }}
-				</div>
-				<div class="text-sm text-muted mt-1">{{ totalSessions }} total sessions</div>
+			<span
+				v-if="loading"
+				role="status"
+				class="text-sm text-muted"
+				>Loading weekly stats…</span
+			>
+			<div
+				v-else
+				class="flex items-center gap-3"
+			>
+				<span class="text-sm text-toned">Week total</span
+				><strong class="text-2xl tabular-nums font-semibold">{{
+					formatWorkTime(weekTotal)
+				}}</strong>
 			</div>
-		</UCard>
-
-		<div class="grid grid-cols-1 sm:grid-cols-7 gap-1 sm:gap-1">
+		</div>
+		<div class="grid grid-cols-1 sm:grid-cols-7 gap-2">
 			<DaySummaryCard
 				v-for="day in weekDays"
 				:key="day.date"
