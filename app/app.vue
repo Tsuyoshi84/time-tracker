@@ -3,9 +3,11 @@ import { Timer } from '@lucide/vue'
 import type { NavigationMenuItem } from '@nuxt/ui'
 
 import { useTimerFavicon } from '~/composables/useTimerFavicon.ts'
+import { useTimerShortcut } from '~/composables/useTimerShortcut.ts'
 import { useTimerState } from '~/composables/useTimerState.ts'
 const { loadActiveSession } = useTimerState()
 useTimerFavicon()
+useTimerShortcut()
 
 onMounted(async () => {
 	await loadActiveSession()

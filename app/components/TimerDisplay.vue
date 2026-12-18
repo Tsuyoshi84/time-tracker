@@ -40,6 +40,10 @@ defineEmits<{
 			size="xl"
 			@click="$emit('toggleTimer')"
 		/>
+		<p class="mt-3 text-center text-sm text-toned">
+			Press <kbd class="rounded border border-default px-1.5 py-0.5 font-mono">Space</kbd>
+			to start or stop
+		</p>
 		<dl class="grid grid-cols-2 border-t border-default mt-6 pt-5 tabular-nums">
 			<div>
 				<dt class="text-sm text-toned">Today</dt>
