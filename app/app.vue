@@ -42,17 +42,17 @@ const items: NavigationMenuItem[][] = [
 		{
 			label: 'Dashboard',
 			icon: 'i-lucide-clock',
-			to: '/',
+			to: { name: 'index' },
 		},
 		{
 			label: 'Weekly',
 			icon: 'i-lucide-calendar',
-			to: '/weekly',
+			to: { name: 'weekly' },
 		},
 		{
 			label: 'Monthly',
 			icon: 'i-lucide-calendar-days',
-			to: '/monthly',
+			to: { name: 'monthly' },
 		},
 	],
 ]

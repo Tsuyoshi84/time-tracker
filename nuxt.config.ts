@@ -15,7 +15,6 @@ export default defineNuxtConfig({
 	modules: [
 		'@nuxt/eslint',
 		'@nuxt/ui',
-		'@vue-macros/nuxt',
 		'@vueuse/nuxt',
 		[
 			'@nuxt/fonts',
@@ -29,7 +28,6 @@ export default defineNuxtConfig({
 	],
 
 	ssr: false,
-	colorMode: { preference: 'dark' },
 
 	imports: {
 		scan: false,
@@ -51,6 +49,7 @@ export default defineNuxtConfig({
 		},
 	},
 	css: ['~/assets/css/main.css'],
+	colorMode: { preference: 'dark' },
 
 	runtimeConfig: {
 		public: {
@@ -72,7 +71,18 @@ export default defineNuxtConfig({
 	sourcemap: {
 		client: 'hidden',
 	},
+
+	experimental: {
+		typedPages: true,
+	},
 	compatibilityDate: '2025-05-15',
+	vite: {
+		dev: {
+			sourcemap: {
+				css: true,
+			},
+		},
+	},
 
 	typescript: {
 		tsConfig: {
