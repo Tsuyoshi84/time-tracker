@@ -1,6 +1,6 @@
 {
 	"$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
-	"entry": ["app/test/setup.ts", "eslint/eslint-clean-json.ts"],
+	"entry": ["eslint/eslint-clean-json.ts"],
 	"ignorePatterns": ["**/*.d.ts"],
 	"ignoreDependencies": ["@typescript-eslint/parser", "@nuxt/fonts", "nuxt"],
 	"rules": {

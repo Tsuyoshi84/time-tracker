@@ -12,19 +12,21 @@ const unitTestPaths = [
 
 export default defineConfig({
 	test: {
+		pool: 'threads',
 		projects: [
 			{
 				resolve: {
 					alias: {
-						'~~': resolve(__dirname, './'),
-						'~': resolve(__dirname, './app'),
-						'#shared': resolve(__dirname, './shared'),
+						'~~': resolve(import.meta.dirname, './'),
+						'~': resolve(import.meta.dirname, './app'),
+						'#shared': resolve(import.meta.dirname, './shared'),
 					},
 				},
 				test: {
 					name: 'unit',
 					include: unitTestPaths,
-					environment: 'happy-dom',
+					environment: 'node',
+					isolate: false,
 				},
 			},
 			await defineVitestProject({
@@ -39,7 +41,6 @@ export default defineConfig({
 							domEnvironment: 'happy-dom',
 						},
 					},
-					setupFiles: ['app/test/setup.ts'],
 				},
 			}),
 		],

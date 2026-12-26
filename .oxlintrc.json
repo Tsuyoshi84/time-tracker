@@ -3,6 +3,7 @@
 	"plugins": ["oxc", "eslint", "typescript", "unicorn", "import", "jsdoc"],
 	"options": {
 		"typeAware": true,
+		"typeCheck": true,
 		"denyWarnings": true,
 		"reportUnusedDisableDirectives": "error"
 	},
@@ -128,6 +129,38 @@
 		{
 			"files": ["**/*.vue"],
 			"plugins": ["vue"]
+		},
+		{
+			"files": ["app/utils/**/*.ts"],
+			"rules": {
+				"eslint/no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": [
+									"vue",
+									"vue/*",
+									"@vue/*",
+									"@vueuse/*",
+									"node:*",
+									"~/composables/*",
+									"~/stores/*",
+									"../composables/*",
+									"../stores/*"
+								],
+								"message": "Utilities must remain pure: inject runtime, time, randomness, and I/O dependencies instead of importing them."
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"files": ["app/utils/**/*.spec.ts"],
+			"rules": {
+				"eslint/no-restricted-imports": "off"
+			}
 		}
 	]
 }
