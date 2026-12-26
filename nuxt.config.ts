@@ -1,6 +1,14 @@
 /** biome-ignore-all lint/suspicious/noConsole: It's okay to use console in nuxt.config.ts */
 
+import type { ModuleOptions as VueScanOptions } from 'z-vue-scan-nuxt-module'
+
 import { CONTENT_SECURITY_POLICY_META, SECURITY_HEADERS } from './app/utils/securityHeaders.ts'
+
+declare module '@nuxt/schema' {
+	interface NuxtConfig {
+		vueScan?: VueScanOptions
+	}
+}
 
 if (!process.env.SENTRY_AUTH_TOKEN) {
 	console.log('SENTRY_AUTH_TOKEN is not provided. It will not send sourcemaps to Sentry')
@@ -24,7 +32,7 @@ export default defineNuxtConfig({
 		],
 		'@sentry/nuxt/module',
 		'@nuxt/test-utils/module',
-		'z-vue-scan-nuxt-module',
+		...(isDevelopment ? ['z-vue-scan-nuxt-module'] : []),
 	],
 
 	ssr: false,
@@ -77,6 +85,21 @@ export default defineNuxtConfig({
 	},
 	compatibilityDate: '2025-05-15',
 	vite: {
+		build: {
+			rolldownOptions: {
+				output: {
+					codeSplitting: {
+						groups: [
+							{
+								name: 'sentry-vendor',
+								test: /@sentry/,
+								priority: 10,
+							},
+						],
+					},
+				},
+			},
+		},
 		dev: {
 			sourcemap: {
 				css: true,
